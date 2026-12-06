@@ -1,6 +1,6 @@
-// يخلي اللعبة تشتغل من غير نت بعد أول فتحة
-const CACHE = 'rafiq-witr-v1';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/ArefRuqaa-Bold.woff2', './fonts/ArefRuqaa-Regular.woff2', './fonts/Amiri-Regular.woff2', './fonts/IBMPlexSansArabic-Regular.woff2', './fonts/IBMPlexSansArabic-SemiBold.woff2'];
+// رفيق وتر — يشتغل من غير نت، وبيجيب آخر نسخة أول ما يلاقي نت
+const CACHE = 'rafiq-witr-v2';
+const FILES = ['./', './index.html', './links.js', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -15,17 +15,29 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const isStatic = /\.(woff2|png)$/.test(url.pathname);
+
+  if (isStatic) {
+    // الخطوط والصور: من الذاكرة الأول (مش بتتغير)
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put(req, copy));
+      return res;
+    })));
+    return;
+  }
+
+  // الصفحة واللينكات: من النت الأول علشان أي تعديل يوصل فورًا، ولو مفيش نت من الذاكرة
   e.respondWith(
-    caches.match(e.request).then(hit => {
-      const net = fetch(e.request).then(res => {
-        if (res && (res.ok || res.type === 'opaque')) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
-        }
-        return res;
-      }).catch(() => hit);
-      return hit || net;
-    })
+    fetch(req, { cache: 'no-store' }).then(res => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy));
+      }
+      return res;
+    }).catch(() => caches.match(req, { ignoreSearch: true }))
   );
 });

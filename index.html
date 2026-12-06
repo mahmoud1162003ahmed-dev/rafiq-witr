@@ -55,7 +55,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:
 </style>
 <header class="wrap top">
   <div class="hello"><h1>رفيق وتر</h1><p class="muted" id="today"></p></div>
-  <div class="logo" aria-label="وتر WITR"><b>وِتْر</b><i>WITR</i></div>
+  <button class="logo" id="logoBtn" aria-label="عن وتر" style="background:none;border:0;padding:4px"><b>وِتْر</b><i>WITR</i></button>
 </header>
 
 <main class="wrap">
@@ -106,6 +106,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:
   <div class="card">
     <a class="gift" id="giftLink" href="#">اهدي وتر لحد بتحبه</a>
     <div class="soc" id="soc"></div>
+    <button class="ghost" id="aboutBtn" style="width:100%;margin-top:10px">عن وتر · وليه عملناه</button>
   </div>
 </section>
 
@@ -239,6 +240,46 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:
   </div>
 </section>
 
+<!-- عن وتر -->
+<style>
+.ab-hero{text-align:center;padding:34px 20px 28px;background:radial-gradient(120% 90% at 50% 0%,#2a1f17 0%,var(--bg2) 70%)}
+.ab-hero b{font-family:Ruqaa,serif;font-size:72px;line-height:1;color:var(--cu);display:block}
+.ab-hero i{font-family:Amiri,serif;font-style:normal;font-size:15px;letter-spacing:.35em;color:var(--muted);display:block;margin-top:26px;padding-inline-start:.35em}
+.ab-hero p{font-family:Amiri,serif;font-size:22px;margin:18px 0 0}
+.ab h2{font-size:25px;margin-bottom:8px}
+.ab p{margin:0 0 10px;color:#e4dacb}
+.ab p:last-child{margin-bottom:0}
+.sign{font-family:Ruqaa,serif;font-size:24px;color:var(--cu);margin-top:6px}
+</style>
+<section class="view ab" id="v-about">
+  <button class="ghost" id="abBack" style="margin-bottom:14px">← رجوع</button>
+  <div class="card ab-hero">
+    <b>وِتْر</b><i>WITR</i>
+    <p>«إِنَّ اللَّهَ وِتْرٌ يُحِبُّ الْوِتْرَ»</p>
+  </div>
+  <div class="card">
+    <h2>ليه «وتر»؟</h2>
+    <p>الوتر آخر صلاة في يومك. ركعة بينك وبين ربنا، محدش شايفها ومحدش عارف بيها.</p>
+    <p>ومن هنا جه الاسم: حاجة صغيرة، بس ثابتة… وليها أثر.</p>
+  </div>
+  <div class="card">
+    <h2>ليه البوكس؟</h2>
+    <p>أغلب الهدايا بتتحط على رف وتتنسي بعد يومين.</p>
+    <p>كنا عايزين هدية تتفتح كل يوم. تفكّر اللي بتحبه بربنا، وتفكّره بيك كل ما يستخدمها.</p>
+    <p>علشان كده كل حاجة في البوكس متختارة لوحدها، و«رفيق وتر» ده آخر قطعة فيه… القطعة اللي بتفضل معاك في جيبك.</p>
+  </div>
+  <div class="card">
+    <h2>مين ورا وتر؟</h2>
+    <p>أنا محمود. بعمل محتوى وبشتغل في التسويق، ووتر ده المشروع اللي بحطّ فيه قلبي.</p>
+    <p>بختار كل قطعة بنفسي، وبغلّف البوكس بإيدي. ولو عندك رأي أو فكرة أو حتى زعلان من حاجة، كلمني على طول، هرد عليك أنا.</p>
+    <a class="gift" id="founderLink" href="#" style="margin-top:14px" target="_blank" rel="noopener">تابع رحلتي مع وتر</a>
+  </div>
+  <div class="card" style="text-align:center">
+    <p style="color:var(--ivory)">لو وتر فرق معاك ولو بحاجة صغيرة…<br>ادعيلنا بظهر الغيب.</p>
+    <div class="sign">هدية ليها أثر</div>
+  </div>
+</section>
+
 </main>
 
 <style>
@@ -258,16 +299,12 @@ nav button.on{color:var(--cu)}
 </nav>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="links.js"></script>
 <script>
 {
 /* ====== اللينكات: حط لينكاتك هنا ====== */
-const LINKS={
-  landing:'',   // صفحة البوكس على EasyOrders
-  instagram:'',
-  tiktok:'',
-  facebook:'',
-  whatsapp:''   // مثال: https://wa.me/2010xxxxxxxx
-};
+/* اللينكات بتتعدل من ملف links.js */
+const LINKS=Object.assign({landing:'',instagram:'',tiktok:'',facebook:'',whatsapp:'',founder:''},window.WITR_LINKS||{});
 
 const $=id=>document.getElementById(id);
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -287,6 +324,7 @@ $('today').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day
 /* ====== التنقل ====== */
 function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo({top:0});if(v==='fajr')drawFajr()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+$('logoBtn').onclick=()=>go('about');$('aboutBtn').onclick=()=>go('about');$('abBack').onclick=()=>go('home');
 
 /* ====== رسالة اليوم ====== */
 const MSG=[
@@ -337,6 +375,7 @@ $('chk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 (function(){
   const g=$('giftLink');if(LINKS.landing){g.href=LINKS.landing}else{g.classList.add('off');g.textContent='اهدي وتر لحد بتحبه · قريبًا'}
   const L=[['instagram','إنستجرام'],['tiktok','تيك توك'],['facebook','فيسبوك'],['whatsapp','واتساب']];
+  const fl=$('founderLink');if(LINKS.founder)fl.href=LINKS.founder;else fl.hidden=true;
   $('soc').innerHTML=L.map(([k,t])=>LINKS[k]?`<a href="${encodeURI(LINKS[k])}" target="_blank" rel="noopener">${t}</a>`:`<a class="off" aria-disabled="true">${t}</a>`).join('');
 })();
 

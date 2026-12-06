@@ -66,7 +66,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:
 .msg small{color:var(--cu);font-size:13px}
 .msg .ar{font-size:clamp(24px,7vw,30px);line-height:1.8;margin:10px 0 6px}
 .msg .src{font-size:13px;color:var(--muted)}
-.msg button{margin-top:12px;min-height:40px;font-size:14px}
+.msgBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.msgBtns button{min-height:42px;font-size:14px;flex:1 1 140px;max-width:220px}
+.ghost.cu{border-color:var(--cu2);color:var(--cu)}
+.rm{text-align:center;background:linear-gradient(180deg,#1f2433 0%,#241d18 100%);border-color:#3a3530}
+.rm small{color:var(--cu);font-size:14px}
+.rmN{font-family:Ruqaa,serif;font-size:clamp(32px,9vw,40px);line-height:1.4;margin:6px 0 14px}
+.rmDua{font-size:22px;line-height:1.9;margin:6px 0 2px}
+.rmSrc{font-size:13px;margin:0}
+.rv h2{font-size:24px;margin-bottom:6px}
+.rv p{margin:0;color:#e4dacb}
 .chk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
 .chk button{background:transparent;border:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:14px;text-align:start}
 .chk button::before{content:"";flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--cu2)}
@@ -89,7 +98,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:
     <small>رسالتك النهارده</small>
     <div class="ar" id="msgText"></div>
     <div class="src" id="msgSrc"></div>
-    <button class="ghost" id="msgNext">رسالة تانية</button>
+    <div class="msgBtns"><button class="ghost" id="msgNext">رسالة تانية</button><button class="ghost cu" id="msgShare">شارك على الستوري</button></div>
+  </div>
+
+  <div class="card rm" id="rmCard" hidden>
+    <small id="rmKicker"></small>
+    <div class="rmN" id="rmN"></div>
+    <p class="ar rmDua" id="rmDua"></p>
+    <p class="muted rmSrc" id="rmSrc"></p>
+    <div class="msgBtns" id="rmBtns"></div>
+  </div>
+
+  <div class="card rv" id="rvCard" hidden>
+    <h2>بقالك أسبوع مع وتر 🤍</h2>
+    <p>رأيك يفرق معانا جدًا. صوّر البوكس أو اكتبلنا كلمتين عن تجربتك، وهنشاركها مع الناس.</p>
+    <div class="msgBtns"><button class="btn" id="rvGo">ابعت رأيك</button><button class="ghost" id="rvLater">بعدين</button></div>
   </div>
 
   <div class="card">
@@ -137,6 +160,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:
     <h2 id="fTitle">أبطال الفجر</h2>
     <p id="fSub">يوم ورا يوم… والفجر يبقى عادة</p>
     <button class="btn" id="fBtn">صليت الفجر النهارده</button>
+    <button class="ghost cu" id="fStory" style="width:100%;margin-top:10px" hidden>شارك إنجازك على الستوري</button>
   </div>
   <div class="card">
     <div class="row"><h2>آخر أسبوعين</h2><span class="muted" id="fBest"></span></div>
@@ -304,7 +328,8 @@ nav button.on{color:var(--cu)}
 {
 /* ====== اللينكات: حط لينكاتك هنا ====== */
 /* اللينكات بتتعدل من ملف links.js */
-const LINKS=Object.assign({landing:'',instagram:'',tiktok:'',facebook:'',whatsapp:'',founder:''},window.WITR_LINKS||{});
+const LINKS=Object.assign({landing:'',instagram:'',tiktok:'',facebook:'',whatsapp:'',founder:'',ramadan:''},window.WITR_LINKS||{});
+const IG=(()=>{const m=(LINKS.instagram||'').match(/instagram\.com\/([^/?#]+)/);return m?'@'+m[1]:''})();
 
 const $=id=>document.getElementById(id);
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -491,6 +516,101 @@ $('kRead').onclick=()=>{if(S.khatma&&S.khatma.page>604){S.khatma=null;save();dra
 $('kPlus').onclick=()=>kAdd(1);$('kMinus').onclick=()=>kAdd(-1);
 $('kNew').onclick=()=>{S.khatma=null;save();drawK()};
 
+/* ====== صورة الستوري ====== */
+function wrap(x,text,maxW){const words=text.split(' ');const lines=[];let line='';for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);return lines}
+async function story(o){
+  try{await Promise.all(['700 120px Ruqaa','80px Amiri','400 40px Plex','600 40px Plex'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const g=x.createRadialGradient(W/2,560,80,W/2,760,1300);g.addColorStop(0,'#33241a');g.addColorStop(.55,'#1a1512');g.addColorStop(1,'#110e0c');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(192,133,82,.55)';x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(60,60,W-120,H-120,36):x.rect(60,60,W-120,H-120);x.stroke();
+  x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';
+  x.fillStyle='#c08552';x.font='700 150px Ruqaa, serif';x.fillText('وِتْر',W/2,330);
+  x.fillStyle='#a89a88';x.font='38px Amiri, serif';try{x.letterSpacing='14px'}catch(e){}x.direction='ltr';x.fillText('WITR',W/2+7,420);try{x.letterSpacing='0px'}catch(e){}x.direction='rtl';
+  x.fillStyle='#c08552';x.font='600 44px Plex, sans-serif';x.fillText(o.kicker,W/2,640);
+  let y;
+  if(o.num!=null){
+    x.font='700 330px Ruqaa, serif';x.fillStyle='#c08552';x.fillText(AR(o.num),W/2,1010);
+    x.font='700 120px Ruqaa, serif';x.fillStyle='#f3ecdf';x.fillText(o.main,W/2,1200);
+    x.font='400 46px Plex, sans-serif';x.fillStyle='#d8cbb8';x.fillText(o.src,W/2,1300);
+  }else{
+    x.font='86px Amiri, serif';x.fillStyle='#f3ecdf';const L=wrap(x,o.main,840).slice(0,6);const lh=165;
+    y=1000-((L.length-1)*lh)/2;L.forEach((l,i)=>x.fillText(l,W/2,y+i*lh));
+    x.font='400 40px Plex, sans-serif';x.fillStyle='#a89a88';x.fillText(o.src,W/2,y+(L.length-1)*lh+120);
+  }
+  x.fillStyle='#d8cbb8';x.font='400 40px Plex, sans-serif';x.fillText('من «رفيق وتر» · هدية ليها أثر',W/2,1690);
+  if(IG){x.fillStyle='#c08552';x.font='600 46px Plex, sans-serif';x.direction='ltr';x.fillText(IG,W/2,1770)}
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'witr-story.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:IG?'من رفيق وتر '+IG:'من رفيق وتر'})}catch(e){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='witr-story.png';document.body.appendChild(a);a.click();a.remove();toast('الصورة اتحفظت… نزّلها ستوري واعمل منشن '+(IG||'لوتر'))}
+}
+$('msgShare').onclick=()=>{const[m,s]=MSG[mi];story({kicker:'رسالتي النهارده',main:m,src:s})};
+$('fStory').onclick=()=>{const n=streak();const cur=[...LV].reverse().find(l=>n>=l[0]);story({kicker:'أبطال الفجر',num:n,main:cur?cur[1]:'بطل الفجر',src:n===1?'أول يوم أصلي الفجر في وقته':`${AR(n)} يوم ورا بعض بصلي الفجر`})};
+const _df=drawFajr;drawFajr=function(){_df();$('fStory').hidden=streak()<1};
+
+/* ====== رمضان ====== */
+const RDUA=[
+['رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ','سورة البقرة · ١٢٧'],
+['رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ','سورة البقرة · ٢٠١'],
+['رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ الْوَهَّابُ','سورة آل عمران · ٨'],
+['رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي','سورة طه · ٢٥–٢٦'],
+['رَّبِّ زِدْنِي عِلْمًا','سورة طه · ١١٤'],
+['رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ','سورة الأعراف · ٢٣'],
+['لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ','سورة الأنبياء · ٨٧'],
+['رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي ۚ رَبَّنَا وَتَقَبَّلْ دُعَاءِ','سورة إبراهيم · ٤٠'],
+['رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ','سورة إبراهيم · ٤١'],
+['رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا','سورة الإسراء · ٢٤'],
+['رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا','سورة الفرقان · ٧٤'],
+['رَبَّنَا آتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا','سورة الكهف · ١٠'],
+['رَبِّ إِنِّي لِمَا أَنزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ','سورة القصص · ٢٤'],
+['رَبَّنَا اغْفِرْ لَنَا ذُنُوبَنَا وَإِسْرَافَنَا فِي أَمْرِنَا وَثَبِّتْ أَقْدَامَنَا','سورة آل عمران · ١٤٧'],
+['رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا','سورة البقرة · ٢٨٦'],
+['رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَتَوَفَّنَا مُسْلِمِينَ','سورة الأعراف · ١٢٦'],
+['حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ','سورة آل عمران · ١٧٣'],
+['رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ','سورة النمل · ١٩'],
+['رَّبِّ أَنزِلْنِي مُنزَلًا مُّبَارَكًا وَأَنتَ خَيْرُ الْمُنزِلِينَ','سورة المؤمنون · ٢٩'],
+['رَّبِّ اغْفِرْ وَارْحَمْ وَأَنتَ خَيْرُ الرَّاحِمِينَ','سورة المؤمنون · ١١٨'],
+['اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي','حديث شريف · رواه الترمذي — من أدعية العشر الأواخر'],
+['رَبَّنَا اصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ ۖ إِنَّ عَذَابَهَا كَانَ غَرَامًا','سورة الفرقان · ٦٥'],
+['رَبِّ هَبْ لِي مِن لَّدُنكَ ذُرِّيَّةً طَيِّبَةً ۖ إِنَّكَ سَمِيعُ الدُّعَاءِ','سورة آل عمران · ٣٨'],
+['رَبَّنَا إِنَّنَا آمَنَّا فَاغْفِرْ لَنَا ذُنُوبَنَا وَقِنَا عَذَابَ النَّارِ','سورة آل عمران · ١٦'],
+['رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا','سورة البقرة · ٢٨٦'],
+['رَّبِّ أَعُوذُ بِكَ مِنْ هَمَزَاتِ الشَّيَاطِينِ ۝ وَأَعُوذُ بِكَ رَبِّ أَن يَحْضُرُونِ','سورة المؤمنون · ٩٧–٩٨'],
+['اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي','حديث شريف · رواه الترمذي — من أدعية العشر الأواخر'],
+['رَبَّنَا وَآتِنَا مَا وَعَدتَّنَا عَلَىٰ رُسُلِكَ وَلَا تُخْزِنَا يَوْمَ الْقِيَامَةِ ۗ إِنَّكَ لَا تُخْلِفُ الْمِيعَادَ','سورة آل عمران · ١٩٤'],
+['فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ أَنتَ وَلِيِّي فِي الدُّنْيَا وَالْآخِرَةِ ۖ تَوَفَّنِي مُسْلِمًا وَأَلْحِقْنِي بِالصَّالِحِينَ','سورة يوسف · ١٠١'],
+['رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ','سورة البقرة · ١٢٧']
+];
+function ramadanKhatma(){S.khatma={page:1,per:20,start:TODAY,days:30,log:{}};save();drawK();go('khatma');toast('ختمة رمضان بدأت · جزء كل يوم')}
+function drawRamadan(){
+  const card=$('rmCard');if(!/^\d{4}-\d{2}-\d{2}$/.test(LINKS.ramadan||'')){card.hidden=true;return}
+  const r0=new Date(LINKS.ramadan+'T00:00:00'),t=new Date(TODAY+'T00:00:00');const diff=Math.round((r0-t)/864e5);
+  const hasK=S.khatma&&S.khatma.page<=604;
+  if(diff>0&&diff<=60){
+    card.hidden=false;$('rmKicker').textContent='رمضان قرّب';
+    $('rmN').textContent=diff===1?'رمضان بكرة إن شاء الله':`فاضل ${AR(diff)} يوم`;
+    $('rmDua').textContent='اللَّهُمَّ بَلِّغْنَا رَمَضَانَ';$('rmSrc').textContent=`أول يوم متوقع ${r0.toLocaleDateString('ar-EG',{day:'numeric',month:'long'})} · حسب رؤية الهلال`;
+    $('rmBtns').innerHTML=hasK?'':'<button class="btn" data-a="k">جهّز ختمة رمضان</button>';
+  }else if(diff<=0&&diff>-30){
+    const d=1-diff;const D=RDUA[(d-1)%RDUA.length];card.hidden=false;
+    $('rmKicker').textContent=d>=21?'العشر الأواخر':'رمضان كريم';$('rmN').textContent=`اليوم ${AR(d)} من رمضان`;
+    $('rmDua').textContent=D[0];$('rmSrc').textContent='دعاء اليوم · '+D[1];
+    $('rmBtns').innerHTML=(hasK?'':'<button class="btn" data-a="k">ختمة رمضان · جزء كل يوم</button>')+'<button class="ghost cu" data-a="s">شارك دعاء اليوم</button>';
+  }else card.hidden=true;
+}
+$('rmBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a==='k')ramadanKhatma();
+  if(b.dataset.a==='s'){const r0=new Date(LINKS.ramadan+'T00:00:00');const d=1-Math.round((r0-new Date(TODAY+'T00:00:00'))/864e5);const D=RDUA[(d-1)%RDUA.length];story({kicker:`دعاء اليوم ${AR(d)} من رمضان`,main:D[0],src:D[1]})}});
+
+/* ====== قولنا رأيك ====== */
+function drawReview(){
+  const R=S.review||{};const age=Math.round((new Date(TODAY+'T00:00:00')-new Date(S.start+'T00:00:00'))/864e5);
+  const target=LINKS.whatsapp||(IG?'https://ig.me/m/'+IG.slice(1):'');
+  $('rvCard').hidden=!(target&&age>=7&&!R.done&&(!R.snooze||R.snooze<=TODAY));
+}
+$('rvGo').onclick=()=>{const t='السلام عليكم، ده رأيي في بوكس وتر:\n';const url=LINKS.whatsapp?LINKS.whatsapp+(LINKS.whatsapp.includes('?')?'&':'?')+'text='+encodeURIComponent(t):'https://ig.me/m/'+IG.slice(1);S.review={done:1};save();drawReview();location.href=url};
+$('rvLater').onclick=()=>{S.review={snooze:key(addDays(new Date(),7))};save();drawReview()};
+
+drawRamadan();drawReview();
 drawHome();drawZ();drawSb();drawK();save();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

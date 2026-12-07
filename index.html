@@ -13,6 +13,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="رفيق وتر">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- Google Analytics: رفيق وتر -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0CFVFYP104"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());
+(function(){var inst=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone?'installed':'browser';
+gtag('set','user_properties',{open_mode:inst});gtag('config','G-0CFVFYP104',{open_mode:inst});})();
+window.track=function(n,p){try{gtag('event',n,p||{})}catch(e){}};
+window.addEventListener('appinstalled',function(){track('app_installed')});
+</script>
 <style>
 /* VOICE: هادي، روحاني، دافي — صوت براند وتر
    IDEA: سجادة صلاة بالليل ونور نحاسي خفيف — تطبيق يصاحبك طول اليوم
@@ -347,7 +357,7 @@ const day=k=>S.days[k]||(S.days[k]={});
 $('today').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
 
 /* ====== التنقل ====== */
-function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo({top:0});if(v==='fajr')drawFajr()}
+function go(v){track('section_view',{section:v});document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo({top:0});if(v==='fajr')drawFajr()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 $('logoBtn').onclick=()=>go('about');$('aboutBtn').onclick=()=>go('about');$('abBack').onclick=()=>go('home');
 
@@ -374,7 +384,7 @@ const MSG=[
 ];
 let mi=Math.floor(Math.random()*MSG.length);
 function showMsg(){const[m,s]=MSG[mi];$('msgText').textContent=m;$('msgSrc').textContent=s}
-$('msgNext').onclick=()=>{mi=(mi+1+Math.floor(Math.random()*(MSG.length-1)))%MSG.length;showMsg()};
+$('msgNext').onclick=()=>{track('message_next');mi=(mi+1+Math.floor(Math.random()*(MSG.length-1)))%MSG.length;showMsg()};
 showMsg();
 
 /* ====== يومك ====== */
@@ -392,7 +402,7 @@ function drawHome(){
   $('grid40').innerHTML=cells;
   $('chCount').textContent=idx<40?`يوم ${AR(idx+1)} · كمّلت ${AR(ok)}`:`كمّلت ${AR(ok)} من ٤٠`;
 }
-$('chk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=day(TODAY);d[b.dataset.k]=d[b.dataset.k]?0:1;buzz(15);save();drawHome();
+$('chk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=day(TODAY);d[b.dataset.k]=d[b.dataset.k]?0:1;if(d[b.dataset.k])track('day_check',{item:b.dataset.k});if(d[b.dataset.k]&&PRAYERS.includes(b.dataset.k)&&fullDay(TODAY))track('all_prayers_done');buzz(15);save();drawHome();
   if(b.dataset.k==='f'&&d.f)toast('ربنا يتقبّل… كده انت من أبطال الفجر النهارده');
   if(fullDay(TODAY)&&PRAYERS.includes(b.dataset.k)&&d[b.dataset.k])toast('الحمد لله، صليت الخمسة النهارده')});
 
@@ -427,8 +437,8 @@ function drawFajr(){
   $('lvls').innerHTML=LV.map(([d,t])=>`<div class="lvl ${(S.best||0)>=d?'got':''}"><b>${t}</b><span>${(S.best||0)>=d?'اتفتح':AR(d)+' يوم'}</span></div>`).join('');
   const h=HAD[new Date().getDate()%HAD.length];$('fHadith').textContent=h[0];$('fHadSrc').textContent=h[1];
 }
-$('fBtn').onclick=()=>{const d=day(TODAY);d.f=d.f?0:1;save();buzz(d.f?[20,40,20]:10);drawFajr();drawHome();if(d.f){const n=streak();const l=LV.find(x=>x[0]===n);toast(l?`مبروك! بقيت «${l[1]}»`:'ربنا يتقبّل منك')}};
-$('fShare').onclick=()=>{const t='يلا نصلي الفجر بكرة مع بعض 🤍 اللي يصحى الأول يكلم التاني\n— من رفيق وتر';location.href='https://wa.me/?text='+encodeURIComponent(t)};
+$('fBtn').onclick=()=>{const d=day(TODAY);d.f=d.f?0:1;save();if(d.f)track('fajr_check',{streak:streak()});buzz(d.f?[20,40,20]:10);drawFajr();drawHome();if(d.f){const n=streak();const l=LV.find(x=>x[0]===n);toast(l?`مبروك! بقيت «${l[1]}»`:'ربنا يتقبّل منك')}};
+$('fShare').onclick=()=>{track('fajr_invite_friend');const t='يلا نصلي الفجر بكرة مع بعض 🤍 اللي يصحى الأول يكلم التاني\n— من رفيق وتر';location.href='https://wa.me/?text='+encodeURIComponent(t)};
 
 /* ====== الأذكار ====== */
 const BASM='قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ';
@@ -467,7 +477,7 @@ function drawZ(){
   $('zProg').style.width=((tot-left)/tot*100)+'%';
 }
 $('zList').addEventListener('click',e=>{const el=e.target.closest('.zk');if(!el)return;const c=zState(),i=+el.dataset.i;if(c[i]>0){c[i]--;buzz(c[i]===0?[15,30,15]:8)}
-  if(c.every(x=>x===0)){const d=day(TODAY);d[zt==='m'?'sm':'se']=1;toast(zt==='m'?'تمّت أذكار الصباح · ربنا يحفظك':'تمّت أذكار المسا · تصبح على خير');drawHome()}
+  if(c.every(x=>x===0)){track('adhkar_done',{type:zt==='m'?'morning':'evening'});const d=day(TODAY);d[zt==='m'?'sm':'se']=1;toast(zt==='m'?'تمّت أذكار الصباح · ربنا يحفظك':'تمّت أذكار المسا · تصبح على خير');drawHome()}
   save();drawZ()});
 $('zList').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;zt=b.dataset.t;drawZ()});
@@ -484,7 +494,7 @@ function drawSb(){
   $('sbTotal').textContent='سبّحت النهارده: '+AR(day(TODAY).sb||0);
 }
 $('bead').onclick=()=>{sn++;const d=day(TODAY);d.sb=(d.sb||0)+1;S.sebha.total=(S.sebha.total||0)+1;
-  if(stg&&sn>=stg){buzz([30,60,30]);toast('تمّ '+AR(stg)+' · '+SZ[sz].replace(/[ً-ْ]/g,''));sn=0}else buzz(10);save();drawSb()};
+  if(stg&&sn>=stg){track('sebha_round',{count:stg,dhikr:sz});buzz([30,60,30]);toast('تمّ '+AR(stg)+' · '+SZ[sz].replace(/[ً-ْ]/g,''));sn=0}else buzz(10);save();drawSb()};
 $('sbZ').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sz=+b.dataset.i;sn=0;drawSb()}});
 $('sbT').addEventListener('click',e=>{const b=e.target.closest('button');if(b){stg=+b.dataset.t;sn=0;drawSb()}});
 $('sbReset').onclick=()=>{sn=0;drawSb()};
@@ -499,7 +509,7 @@ function drawKSetup(){
 }
 $('kDays').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kd=+b.dataset.d;drawKSetup()}});
 $('kFrom').addEventListener('input',drawKSetup);
-$('kStart').onclick=()=>{const from=Math.min(604,Math.max(1,+$('kFrom').value||1));S.khatma={page:from,per:kPerDay(from,kd),start:TODAY,days:kd,log:{}};save();drawK()};
+$('kStart').onclick=()=>{const from=Math.min(604,Math.max(1,+$('kFrom').value||1));S.khatma={page:from,per:kPerDay(from,kd),start:TODAY,days:kd,log:{}};save();drawK();track('khatma_start',{days:kd,from_page:from})};
 function drawK(){
   const K=S.khatma;$('kSetup').hidden=!!K;$('kRun').hidden=!K;if(!K){drawKSetup();return}
   const done=K.page>604;
@@ -511,14 +521,14 @@ function drawK(){
   $('kRead').textContent=done?'ختمة جديدة':`قريت وردي (+${AR(K.per)} صفحات)`;
 }
 function kAdd(n){const K=S.khatma;if(!K)return;const before=K.page;K.page=Math.max(1,Math.min(605,K.page+n));K.log[TODAY]=Math.max(0,(K.log[TODAY]||0)+(K.page-before));
-  if(K.log[TODAY]>=K.per){day(TODAY).q=1;drawHome()}if(K.page>604&&before<=604){buzz([40,80,40]);toast('مبروك الختمة 🤍')}save();drawK()}
+  if(K.log[TODAY]>=K.per){day(TODAY).q=1;drawHome()}if(n>0)track('khatma_read',{pages:n});if(K.page>604&&before<=604){track('khatma_done');buzz([40,80,40]);toast('مبروك الختمة 🤍')}save();drawK()}
 $('kRead').onclick=()=>{if(S.khatma&&S.khatma.page>604){S.khatma=null;save();drawK()}else kAdd(S.khatma.per)};
 $('kPlus').onclick=()=>kAdd(1);$('kMinus').onclick=()=>kAdd(-1);
 $('kNew').onclick=()=>{S.khatma=null;save();drawK()};
 
 /* ====== صورة الستوري ====== */
 function wrap(x,text,maxW){const words=text.split(' ');const lines=[];let line='';for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);return lines}
-async function story(o){
+async function story(o){track('story_click',{type:o.type});
   try{await Promise.all(['700 120px Ruqaa','80px Amiri','400 40px Plex','600 40px Plex'].map(f=>document.fonts.load(f)))}catch(e){}
   const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const g=x.createRadialGradient(W/2,560,80,W/2,760,1300);g.addColorStop(0,'#33241a');g.addColorStop(.55,'#1a1512');g.addColorStop(1,'#110e0c');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -540,11 +550,11 @@ async function story(o){
   x.fillStyle='#d8cbb8';x.font='400 40px Plex, sans-serif';x.fillText('من «رفيق وتر» · هدية ليها أثر',W/2,1690);
   if(IG){x.fillStyle='#c08552';x.font='600 46px Plex, sans-serif';x.direction='ltr';x.fillText(IG,W/2,1770)}
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'witr-story.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:IG?'من رفيق وتر '+IG:'من رفيق وتر'})}catch(e){}}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='witr-story.png';document.body.appendChild(a);a.click();a.remove();toast('الصورة اتحفظت… نزّلها ستوري واعمل منشن '+(IG||'لوتر'))}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:IG?'من رفيق وتر '+IG:'من رفيق وتر'});track('story_shared',{type:o.type,method:'share'})}catch(e){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='witr-story.png';track('story_shared',{type:o.type,method:'download'});document.body.appendChild(a);a.click();a.remove();toast('الصورة اتحفظت… نزّلها ستوري واعمل منشن '+(IG||'لوتر'))}
 }
-$('msgShare').onclick=()=>{const[m,s]=MSG[mi];story({kicker:'رسالتي النهارده',main:m,src:s})};
-$('fStory').onclick=()=>{const n=streak();const cur=[...LV].reverse().find(l=>n>=l[0]);story({kicker:'أبطال الفجر',num:n,main:cur?cur[1]:'بطل الفجر',src:n===1?'أول يوم أصلي الفجر في وقته':`${AR(n)} يوم ورا بعض بصلي الفجر`})};
+$('msgShare').onclick=()=>{const[m,s]=MSG[mi];story({type:'message',kicker:'رسالتي النهارده',main:m,src:s})};
+$('fStory').onclick=()=>{const n=streak();const cur=[...LV].reverse().find(l=>n>=l[0]);story({type:'fajr',kicker:'أبطال الفجر',num:n,main:cur?cur[1]:'بطل الفجر',src:n===1?'أول يوم أصلي الفجر في وقته':`${AR(n)} يوم ورا بعض بصلي الفجر`})};
 const _df=drawFajr;drawFajr=function(){_df();$('fStory').hidden=streak()<1};
 
 /* ====== رمضان ====== */
@@ -580,7 +590,7 @@ const RDUA=[
 ['فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ أَنتَ وَلِيِّي فِي الدُّنْيَا وَالْآخِرَةِ ۖ تَوَفَّنِي مُسْلِمًا وَأَلْحِقْنِي بِالصَّالِحِينَ','سورة يوسف · ١٠١'],
 ['رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ','سورة البقرة · ١٢٧']
 ];
-function ramadanKhatma(){S.khatma={page:1,per:20,start:TODAY,days:30,log:{}};save();drawK();go('khatma');toast('ختمة رمضان بدأت · جزء كل يوم')}
+function ramadanKhatma(){track('ramadan_khatma_start');S.khatma={page:1,per:20,start:TODAY,days:30,log:{}};save();drawK();go('khatma');toast('ختمة رمضان بدأت · جزء كل يوم')}
 function drawRamadan(){
   const card=$('rmCard');if(!/^\d{4}-\d{2}-\d{2}$/.test(LINKS.ramadan||'')){card.hidden=true;return}
   const r0=new Date(LINKS.ramadan+'T00:00:00'),t=new Date(TODAY+'T00:00:00');const diff=Math.round((r0-t)/864e5);
@@ -599,18 +609,20 @@ function drawRamadan(){
 }
 $('rmBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.a==='k')ramadanKhatma();
-  if(b.dataset.a==='s'){const r0=new Date(LINKS.ramadan+'T00:00:00');const d=1-Math.round((r0-new Date(TODAY+'T00:00:00'))/864e5);const D=RDUA[(d-1)%RDUA.length];story({kicker:`دعاء اليوم ${AR(d)} من رمضان`,main:D[0],src:D[1]})}});
+  if(b.dataset.a==='s'){const r0=new Date(LINKS.ramadan+'T00:00:00');const d=1-Math.round((r0-new Date(TODAY+'T00:00:00'))/864e5);const D=RDUA[(d-1)%RDUA.length];story({type:'ramadan',kicker:`دعاء اليوم ${AR(d)} من رمضان`,main:D[0],src:D[1]})}});
 
 /* ====== قولنا رأيك ====== */
 function drawReview(){
   const R=S.review||{};const age=Math.round((new Date(TODAY+'T00:00:00')-new Date(S.start+'T00:00:00'))/864e5);
   const target=LINKS.whatsapp||(IG?'https://ig.me/m/'+IG.slice(1):'');
-  $('rvCard').hidden=!(target&&age>=7&&!R.done&&(!R.snooze||R.snooze<=TODAY));
+  const show=!!(target&&age>=7&&!R.done&&(!R.snooze||R.snooze<=TODAY));$('rvCard').hidden=!show;if(show)track('review_prompt_shown');
 }
-$('rvGo').onclick=()=>{const t='السلام عليكم، ده رأيي في بوكس وتر:\n';const url=LINKS.whatsapp?LINKS.whatsapp+(LINKS.whatsapp.includes('?')?'&':'?')+'text='+encodeURIComponent(t):'https://ig.me/m/'+IG.slice(1);S.review={done:1};save();drawReview();location.href=url};
-$('rvLater').onclick=()=>{S.review={snooze:key(addDays(new Date(),7))};save();drawReview()};
+$('rvGo').onclick=()=>{track('review_click',{channel:LINKS.whatsapp?'whatsapp':'instagram'});const t='السلام عليكم، ده رأيي في بوكس وتر:\n';const url=LINKS.whatsapp?LINKS.whatsapp+(LINKS.whatsapp.includes('?')?'&':'?')+'text='+encodeURIComponent(t):'https://ig.me/m/'+IG.slice(1);S.review={done:1};save();drawReview();location.href=url};
+$('rvLater').onclick=()=>{track('review_later');S.review={snooze:key(addDays(new Date(),7))};save();drawReview()};
 
 drawRamadan();drawReview();
+if(!$('rmCard').hidden)track('ramadan_card_shown',{text:$('rmN').textContent});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(!a)return;const id=a.id==='giftLink'?'gift_landing':a.id==='founderLink'?'founder_instagram':a.textContent.trim();track('link_click',{link:id})});
 drawHome();drawZ();drawSb();drawK();save();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

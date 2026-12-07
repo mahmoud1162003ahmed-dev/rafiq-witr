@@ -4,7 +4,7 @@
   "description": "أذكارك وسبحتك وختمتك وأبطال الفجر في مكان واحد",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./index.html?utm_source=home_screen&utm_medium=installed_app",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

@@ -1,5 +1,5 @@
 // رفيق وتر — يشتغل من غير نت، وبيجيب آخر نسخة أول ما يلاقي نت
-const CACHE = 'rafiq-witr-v2';
+const CACHE = 'rafiq-witr-v3';
 const FILES = ['./', './index.html', './links.js', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -18,6 +18,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // التتبع وأي حاجة برّه الموقع: سيبها للمتصفح
   const isStatic = /\.(woff2|png)$/.test(url.pathname);
 
   if (isStatic) {

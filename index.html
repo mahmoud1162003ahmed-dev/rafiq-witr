@@ -149,6 +149,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:
     </div>
   </div>
 
+  <div class="card ann" id="bkHint" hidden>
+    <button class="x" id="bkHintX" aria-label="إخفاء">×</button>
+    <p>كنت بتستخدم «رفيق وتر» قبل كده وعندك نسخة من بياناتك؟</p>
+    <a href="#" id="bkHintGo" onclick="return false">رجّع بياناتي</a>
+  </div>
+
   <div class="card msg">
     <small>رسالتك النهارده</small>
     <div class="ar" id="msgText"></div>
@@ -374,6 +380,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:
     <p>بختار كل قطعة بنفسي، وبغلّف البوكس بإيدي. ولو عندك رأي أو فكرة أو حتى زعلان من حاجة، كلمني على طول، هرد عليك أنا.</p>
     <a class="gift" id="founderLink" href="#" style="margin-top:14px" target="_blank" rel="noopener">تابع رحلتي مع وتر</a>
   </div>
+  <div class="card" id="bkCard">
+    <h2>بياناتك</h2>
+    <p>أيامك وأبطال الفجر وختمتك محفوظين على موبايلك، والتحديثات مش بتمسحهم. بس لو هتمسح التطبيق أو تغيّر موبايلك، خد نسخة الأول وابعتها لنفسك.</p>
+    <p class="muted" id="bkInfo" style="font-size:14px"></p>
+    <div class="msgBtns"><button class="btn" id="bkSave">خد نسخة من بياناتي</button><button class="ghost" id="bkOpen">رجّع بياناتي</button></div>
+    <div id="bkBox" hidden style="margin-top:12px">
+      <textarea id="bkIn" rows="3" placeholder="الصق رسالة النسخة هنا" style="width:100%;font:inherit;font-size:16px;color:var(--ivory);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;direction:ltr;text-align:left"></textarea>
+      <button class="btn" id="bkGo" style="width:100%;margin-top:8px">رجّع البيانات</button>
+    </div>
+  </div>
   <div class="card" style="text-align:center">
     <p style="color:var(--ivory)">لو وتر فرق معاك ولو بحاجة صغيرة…<br>ادعيلنا بظهر الغيب.</p>
     <div class="sign">هدية ليها أثر</div>
@@ -414,9 +430,21 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const TODAY=key(new Date());
-let S={days:{},start:TODAY,best:0,sebha:{total:0},khatma:null,zk:{}};
-try{const s=JSON.parse(localStorage.getItem('witr-rafiq'));if(s)S=Object.assign(S,s)}catch(e){}
-const save=()=>{try{localStorage.setItem('witr-rafiq',JSON.stringify(S))}catch(e){}};
+/* ====== حفظ البيانات: ٣ نسخ على الموبايل ====== */
+const FRESH=()=>({days:{},start:TODAY,best:0,sebha:{total:0},khatma:null,zk:{}});
+let S=FRESH();
+const KEY='witr-rafiq',BAK='witr-rafiq-bak';
+const valid=v=>v&&typeof v==='object'&&v.days&&typeof v.days==='object';
+function loadLS(k){try{const v=JSON.parse(localStorage.getItem(k));return valid(v)?v:null}catch(e){return null}}
+let hadData=false;
+{const s=loadLS(KEY)||loadLS(BAK);if(s){S=Object.assign(S,s);hadData=true}}
+const IDB={db:null,open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('witr',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+  async get(k){const db=this.db||await this.open();return new Promise(res=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})},
+  async set(k,v){const db=this.db||await this.open();db.transaction('kv','readwrite').objectStore('kv').put(v,k)}};
+let idbChecked=hadData,saveT;
+const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(BAK,j)}catch(e){}if(idbChecked)IDB.set(KEY,j).catch(()=>{})},800)};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const day=k=>S.days[k]||(S.days[k]={});
@@ -424,7 +452,7 @@ const day=k=>S.days[k]||(S.days[k]={});
 $('today').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
 
 /* ====== التنقل ====== */
-function go(v){track('section_view',{section:v});document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo({top:0});if(v==='fajr')drawFajr()}
+function go(v){track('section_view',{section:v});if(v==='about')drawBk();document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo({top:0});if(v==='fajr')drawFajr()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 $('logoBtn').onclick=()=>go('about');$('aboutBtn').onclick=()=>go('about');$('abBack').onclick=()=>go('home');
 
@@ -770,6 +798,28 @@ $('codeCopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.write
   toast(ok?'اتنسخ الكود · استخدمه في صفحة الطلب':'علّم على الكود وانسخه');track('code_copy',{code:LINKS.code})};
 
 drawPrayer();drawDeed();drawGd();drawAnn();
+/* ====== رجوع البيانات لو اتمسحت من مكان ====== */
+function redrawAll(){try{drawHome();drawZ();drawSb();drawK();drawFajr();drawDeed();drawGd();drawReview();drawPrayer();drawBkHint()}catch(e){}}
+if(!hadData){IDB.get(KEY).then(j=>{try{const v=j&&JSON.parse(j);if(valid(v)&&Object.keys(v.days).length){S=Object.assign(FRESH(),v);redrawAll();toast('رجّعنالك بياناتك 🤍');track('data_restored_auto')}}catch(e){}})
+  .finally(()=>{idbChecked=true;save()})}
+
+/* ====== نسخة احتياطية ====== */
+const enc=o=>'WITR1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=t=>{const m=String(t).match(/WITR1:[A-Za-z0-9+/=]+/);if(!m)return null;try{const v=JSON.parse(decodeURIComponent(escape(atob(m[0].slice(6)))));return valid(v)?v:null}catch(e){return null}};
+function drawBk(){const n=Object.keys(S.days).filter(k=>Object.values(S.days[k]||{}).some(Boolean)).length;
+  $('bkInfo').textContent=(n?'محفوظ عندك '+(n===1?'يوم واحد':n===2?'يومين':n<=10?AR(n)+' أيام':AR(n)+' يوم'):'لسه مفيش أيام متسجلة')+(S.lastBk?` · آخر نسخة ${new Date(S.lastBk+'T00:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}`:'')}
+$('bkSave').onclick=async()=>{S.lastBk=TODAY;save();drawBk();const code=enc(S);const text='نسخة بياناتي في «رفيق وتر» — احتفظ بيها:\n'+code;track('backup_create');
+  if(navigator.share){try{await navigator.share({title:'نسخة رفيق وتر',text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);toast('اتنسخت · ابعتها لنفسك على الواتساب')}catch(e){$('bkBox').hidden=false;$('bkIn').value=text;$('bkIn').select();toast('انسخ الكود وابعته لنفسك')}};
+$('bkOpen').onclick=()=>{const b=$('bkBox');b.hidden=!b.hidden;if(!b.hidden){$('bkIn').value='';$('bkIn').focus()}};
+$('bkGo').onclick=()=>{const v=dec($('bkIn').value);if(!v){toast('الكود مش صح… الصق الرسالة كلها');return}
+  S=Object.assign(FRESH(),v);idbChecked=true;save();redrawAll();drawBk();$('bkBox').hidden=true;toast('رجعت بياناتك كلها 🤍');track('backup_restore')};
+function drawBkHint(){const inst=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  const empty=!Object.keys(S.days).some(k=>Object.values(S.days[k]||{}).some(Boolean));$('bkHint').hidden=!(inst&&empty&&!S.bkHintOff)}
+$('bkHintGo').onclick=()=>{go('about');$('bkBox').hidden=false;setTimeout(()=>$('bkCard').scrollIntoView({behavior:'smooth'}),100)};
+$('bkHintX').onclick=()=>{S.bkHintOff=1;save();drawBkHint()};
+drawBk();drawBkHint();
+
 drawRamadan();drawReview();
 if(!$('rmCard').hidden)track('ramadan_card_shown',{text:$('rmN').textContent});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(!a)return;const id=a.id==='giftLink'?'gift_landing':a.id==='founderLink'?'founder_instagram':a.id==='annLink'?'announcement':a.textContent.trim();track('link_click',{link:id})});

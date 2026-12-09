@@ -1,6 +1,6 @@
 // رفيق وتر — يشتغل من غير نت، وبيجيب آخر نسخة أول ما يلاقي نت
-const CACHE = 'rafiq-witr-v5';
-const FILES = ['./', './index.html', './links.js', './adhan.js', './logo-copper.svg', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'rafiq-witr-v6';
+const FILES = ['./', './index.html', './links.js', './adhan.js', './questions.js', './logo-copper.svg', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

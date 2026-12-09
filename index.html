@@ -140,6 +140,25 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:
 .code div{font-size:13px;color:var(--muted);line-height:1.4}
 .code b{display:block;font-size:18px;color:var(--cu);letter-spacing:.06em;direction:ltr;text-align:start}
 .code button{flex:none;background:transparent;border:1px solid var(--line);color:var(--ivory);font-size:13px;padding:0 14px;min-height:40px}
+/* سؤال اليوم + المسابقة */
+.qz h2{font-size:24px}
+.qz .qq{font-size:18px;margin:10px 0 12px;line-height:1.6;color:var(--ivory)}
+.opts{display:grid;gap:8px}
+.opt{background:transparent;border:1px solid var(--line);color:var(--ivory);text-align:start;padding:10px 14px;font-size:16px;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--cu);background:#2a2016;color:var(--cu)}
+.opt.no{border-color:#6b3a33;background:#241615;color:#d9a79c}
+.opt.dim{opacity:.45}
+.qsrc{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.6}
+.qres{font-weight:600;margin:12px 0 0}
+.qbar{height:6px;border-radius:9px;background:#2a231d;overflow:hidden;margin:4px 0 16px}
+.qbar i{display:block;height:100%;background:var(--cu);transition:width .3s}
+.qbig{font-family:Ruqaa,serif;font-size:clamp(64px,20vw,88px);color:var(--cu);line-height:1;text-align:center}
+.ql{counter-reset:q}
+.ql div{border-bottom:1px solid var(--line);padding:12px 0}
+.ql b{display:block;font-weight:600}
+.ql span{display:block;color:var(--cu);margin-top:4px}
+.ql small{display:block;color:var(--muted);margin-top:2px;font-size:13px}
 </style>
 <section class="view on" id="v-home">
   <div class="card pr" id="prCard">
@@ -165,6 +184,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:
     <div class="ar" id="msgText"></div>
     <div class="src" id="msgSrc"></div>
     <div class="msgBtns"><button class="ghost" id="msgNext">رسالة تانية</button><button class="ghost cu" id="msgShare">شارك على الستوري</button></div>
+  </div>
+
+  <div class="card qz" id="qzCard">
+    <div class="row"><h2>سؤال اليوم</h2><span class="muted" id="qzCount"></span></div>
+    <p class="qq" id="qzQ"></p>
+    <div class="opts" id="qzOpts"></div>
+    <p class="qres" id="qzRes" hidden></p>
+    <p class="qsrc" id="qzSrc" hidden></p>
+    <button class="ghost cu" id="famBtn" style="width:100%;margin-top:14px">مسابقة العيلة · ١٠ أسئلة</button>
   </div>
 
   <div class="card rm" id="rmCard" hidden>
@@ -395,9 +423,39 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:
       <button class="btn" id="bkGo" style="width:100%;margin-top:8px">رجّع البيانات</button>
     </div>
   </div>
+  <button class="ghost" id="qlOpen" style="width:100%;margin-bottom:16px">كل أسئلة المسابقة ومصادرها</button>
   <div class="card" style="text-align:center">
     <p style="color:var(--ivory)">لو وتر فرق معاك ولو بحاجة صغيرة…<br>ادعيلنا بظهر الغيب.</p>
     <div class="sign">هدية ليها أثر</div>
+  </div>
+</section>
+
+<!-- مسابقة العيلة -->
+<section class="view qz" id="v-quiz">
+  <button class="ghost" id="fqBack" style="margin-bottom:14px">← رجوع</button>
+  <div class="card" id="fqPlay">
+    <div class="row"><h2>مسابقة العيلة</h2><span class="muted" id="fqNum"></span></div>
+    <div class="qbar"><i id="fqBar"></i></div>
+    <p class="qq" id="fqQ" style="font-size:20px"></p>
+    <div class="opts" id="fqOpts"></div>
+    <p class="qsrc" id="fqSrc" hidden></p>
+    <button class="btn" id="fqNext" style="width:100%;margin-top:14px" hidden>السؤال الجاي</button>
+  </div>
+  <div class="card" id="fqEnd" hidden style="text-align:center">
+    <p class="muted" style="margin:0">جاوبتوا صح</p>
+    <div class="qbig" id="fqScore"></div>
+    <p id="fqMsg" style="margin:6px 0 16px"></p>
+    <div class="msgBtns"><button class="btn" id="fqShare">شارك النتيجة ستوري</button><button class="ghost" id="fqAgain">العبوا تاني</button></div>
+  </div>
+</section>
+
+<!-- كل الأسئلة ومصادرها -->
+<section class="view" id="v-qlist">
+  <button class="ghost" id="qlBack" style="margin-bottom:14px">← رجوع</button>
+  <div class="card">
+    <h2 style="font-size:24px">أسئلة «رفيق وتر» ومصادرها</h2>
+    <p class="muted" style="font-size:14px;margin:6px 0 0">كل سؤال ومعاه إجابته ودليله. لو عندك أي ملاحظة على سؤال، ابعتلنا رقمه.</p>
+    <div class="ql" id="qlList"></div>
   </div>
 </section>
 
@@ -422,6 +480,7 @@ nav button.on{color:var(--cu)}
 
 <script src="adhan.js"></script>
 <script src="links.js"></script>
+<script src="questions.js"></script>
 <script>
 {
 /* ====== اللينكات: حط لينكاتك هنا ====== */
@@ -804,7 +863,7 @@ $('codeCopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.write
 
 drawPrayer();drawDeed();drawGd();drawAnn();
 /* ====== رجوع البيانات لو اتمسحت من مكان ====== */
-function redrawAll(){try{applyFs();drawHome();drawZ();drawSb();drawK();drawFajr();drawDeed();drawGd();drawReview();drawPrayer();drawBkHint()}catch(e){}}
+function redrawAll(){try{applyFs();drawQz();drawHome();drawZ();drawSb();drawK();drawFajr();drawDeed();drawGd();drawReview();drawPrayer();drawBkHint()}catch(e){}}
 if(!hadData){IDB.get(KEY).then(j=>{try{const v=j&&JSON.parse(j);if(valid(v)&&Object.keys(v.days).length){S=Object.assign(FRESH(),v);redrawAll();toast('رجّعنالك بياناتك 🤍');track('data_restored_auto')}}catch(e){}})
   .finally(()=>{idbChecked=true;save()})}
 
@@ -824,6 +883,43 @@ function drawBkHint(){const inst=(window.matchMedia&&matchMedia('(display-mode: 
 $('bkHintGo').onclick=()=>{go('about');$('bkBox').hidden=false;setTimeout(()=>$('bkCard').scrollIntoView({behavior:'smooth'}),100)};
 $('bkHintX').onclick=()=>{S.bkHintOff=1;save();drawBkHint()};
 drawBk();drawBkHint();
+/* ====== سؤال اليوم ====== */
+const QZ=window.WITR_QUIZ||[];
+function seeded(n){let x=n*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
+function optsFor(q,seed){const r=seeded(seed),o=[q.a,...q.w];for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function drawQz(){if(!QZ.length){$('qzCard').hidden=true;return}
+  const yr=new Date().getFullYear(),qi=(doy+yr*7)%QZ.length,q=QZ[qi],o=optsFor(q,doy+yr),d=day(TODAY);
+  $('qzQ').textContent=q.q;const ans=d.qz;
+  $('qzOpts').innerHTML=o.map(t=>`<button class="opt ${ans?(t===q.a?'ok':t===ans?'no':'dim'):''}" ${ans?'disabled':''} data-t="${esc(t)}"><span>${esc(t)}</span>${ans&&t===q.a?'<b>✓</b>':''}</button>`).join('');
+  $('qzRes').hidden=!ans;$('qzSrc').hidden=!ans;
+  if(ans){$('qzRes').textContent=ans===q.a?'إجابة صح، ربنا يزيدك علم 🤍':'الإجابة الصح متعلّمة… وبكرة سؤال جديد';$('qzSrc').textContent='المصدر: '+q.s}
+  const n=Object.values(S.days).filter(x=>x&&x.qzOk).length;$('qzCount').textContent=n?`جاوبت صح ${AR(n)} مرة`:''}
+$('qzOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const yr=new Date().getFullYear(),q=QZ[(doy+yr*7)%QZ.length],d=day(TODAY);
+  d.qz=b.dataset.t;d.qzOk=d.qz===q.a?1:0;save();buzz(d.qzOk?[15,40,15]:30);drawQz();track('quiz_daily_answer',{correct:d.qzOk})});
+
+/* ====== مسابقة العيلة ====== */
+let FQ={list:[],i:0,score:0};
+function fqStart(){const idx=QZ.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  FQ={list:idx.slice(0,Math.min(10,idx.length)),i:0,score:0};$('fqEnd').hidden=true;$('fqPlay').hidden=false;go('quiz');fqDraw();track('quiz_family_start')}
+function fqDraw(ans){const q=QZ[FQ.list[FQ.i]],n=FQ.list.length;$('fqNum').textContent=`${AR(FQ.i+1)} من ${AR(n)}`;$('fqBar').style.width=(FQ.i/n*100)+'%';$('fqQ').textContent=q.q;
+  if(!ans)FQ.opts=optsFor(q,Math.floor(Math.random()*1e6));
+  $('fqOpts').innerHTML=FQ.opts.map(t=>`<button class="opt ${ans?(t===q.a?'ok':t===ans?'no':'dim'):''}" ${ans?'disabled':''} data-t="${esc(t)}"><span>${esc(t)}</span>${ans&&t===q.a?'<b>✓</b>':''}</button>`).join('');
+  $('fqSrc').hidden=!ans;if(ans)$('fqSrc').textContent='المصدر: '+q.s;$('fqNext').hidden=!ans;$('fqNext').textContent=FQ.i===n-1?'شوف النتيجة':'السؤال الجاي'}
+$('fqOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[FQ.list[FQ.i]];if(b.dataset.t===q.a){FQ.score++;buzz([15,40,15])}else buzz(30);fqDraw(b.dataset.t)});
+$('fqNext').onclick=()=>{FQ.i++;if(FQ.i<FQ.list.length){fqDraw();window.scrollTo({top:0})}else fqEnd()};
+function fqEnd(){const n=FQ.list.length,s=FQ.score;$('fqPlay').hidden=true;$('fqEnd').hidden=false;$('fqScore').innerHTML=`${AR(s)} <small style="font-size:.4em;color:var(--muted)">من ${AR(n)}</small>`;
+  $('fqMsg').textContent=s===n?'ما شاء الله! العيلة كلها علماء 🤍':s>=n*.7?'برافو عليكم… قربتوا من العلامة الكاملة':s>=n*.4?'مش وحش… جربوا تاني وهتعدّوا':'كل سؤال غلط هو حاجة جديدة اتعلمتوها';
+  if(s>(S.fqBest||0)){S.fqBest=s;save()}track('quiz_family_done',{score:s})}
+$('famBtn').onclick=fqStart;$('fqAgain').onclick=fqStart;$('fqBack').onclick=()=>go('home');
+$('fqShare').onclick=()=>story({type:'quiz',kicker:'مسابقة العيلة',num:FQ.score,main:`من ${AR(FQ.list.length)}`,src:'جاوبنا في مسابقة «رفيق وتر» الدينية'});
+
+/* ====== كل الأسئلة ====== */
+function drawQl(){$('qlList').innerHTML=QZ.map((q,i)=>`<div><b>${AR(i+1)}. ${esc(q.q)}</b><span>${esc(q.a)}</span><small>${esc(q.s)}</small></div>`).join('')}
+$('qlOpen').onclick=()=>{drawQl();go('qlist');track('qlist_view')};$('qlBack').onclick=()=>go('about');
+const qlHash=()=>{if(location.hash==='#questions'){drawQl();go('qlist')}};qlHash();window.addEventListener('hashchange',qlHash);
+drawQz();
+
 /* ====== حجم الخط ====== */
 const FS=[1,1.12,1.25,1.4],FSN=['عادي','كبير','أكبر','كبير جدًا'];
 function applyFs(){const i=Math.max(0,Math.min(FS.length-1,S.fs||0));S.fs=i;
